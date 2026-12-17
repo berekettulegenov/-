@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Десятый: мини-футбол 5 на 5</title>
+<meta name="claude:search" content="Сайт учебного проекта «Десятый»: сервис собирает состав на мини-футбол 5 на 5 и находит недостающего игрока. Посетитель ставит игроков на синее поле, видит шанс полного состава и разыгрывает вечер. Ниже 15 тем IT-менеджмента на примере проекта, канбан-доска и тренировка с вопросами. Другие названия: футбольный проект, сбор команды, pickup football app, подготовка к РК2.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14151d);--ink:light-dark(#0d1440,#eef0ff);--soft:light-dark(#4a5078,#b3b8d8);--line:light-dark(#cfd4ee,#383c58);--panel:light-dark(#eceffc,#20222f);--blue:#2438d6;--court:#3350f2;--or:#ff6b1f;--ye:#ffd91f;--navy:#0d1440}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:16px}
+h1,h2,h3,.big{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,52px)}h3{font-size:27px}p{margin:0;max-width:66ch}ul,ol{margin:0;padding-left:1.15em}li+li{margin-top:6px}
+button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.btn{border:0;border-radius:6px;background:var(--or);color:var(--navy);font-weight:800;padding:10px 18px}.btn:disabled{opacity:.5;cursor:default}.btn.alt{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--blue);color:#fff;padding-top:0}
+nav{display:flex;align-items:center;gap:8px;padding:12px 0 20px}nav b{font:900 28px/1 "Sofia Sans Extra Condensed",sans-serif;margin-right:auto}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:6px}nav a[aria-current]{background:#fff;color:var(--blue)}
+.play{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px 44px;align-items:center}
+h1{font-size:clamp(40px,5.4vw,66px)}.lead{font-size:20px;margin-top:14px}
+.court{position:relative;aspect-ratio:8/5;background:radial-gradient(circle at 30% 10%,#5d78ff,transparent 60%),var(--court);border-radius:6px;box-shadow:0 14px 0 #1a29a8;overflow:hidden}
+.court::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.1;background:repeating-linear-gradient(45deg,#000 0 1px,transparent 1px 15px),repeating-linear-gradient(-45deg,#000 0 1px,transparent 1px 15px)}
+.court i{position:absolute;border:3px solid #fff;opacity:.9}
+.l1{inset:5% 4%}.l2{left:50%;top:5%;bottom:5%;border-width:0 0 0 3px!important}.l3{width:20%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.l4,.l5{width:13%;top:25%;bottom:25%}.l4{left:4%;border-radius:0 90px 90px 0}.l5{right:4%;border-radius:90px 0 0 90px}
+.l6,.l7{width:2%;top:41%;bottom:41%;background:#ffffff55}.l6{left:2%}.l7{right:2%}
+.ball{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 45%,#c6ccf0);left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:4px 5px 0 #1a29a866}
+.pl{position:absolute;left:var(--a);top:var(--b);transform:translate(-50%,-50%);width:84px;border:0;background:none;color:#fff;padding:0;text-align:center;font-weight:800;font-size:15px;line-height:1.1;z-index:1}
+.pl svg,.sub svg{display:block;width:46px;margin:0 auto 3px;filter:none}.pl span{display:inline-block;background:var(--court);border-radius:3px;padding:1px 4px}.sub span{font-weight:800}.pl.no,.sub.no{opacity:.35;text-decoration:line-through}
+.pl.gap svg{animation:pulse 1.4s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.14)}}
+.subs{display:flex;align-items:center;gap:10px;margin-top:28px;flex-wrap:wrap}.sub{border:0;background:none;color:#fff;font-weight:800;font-size:15px;line-height:1.1;width:72px;padding:0}.subs span{font-weight:600}
+.meter{margin-top:24px}.meter .big{font-size:88px;line-height:.85}.track{position:relative;height:16px;background:#1a29a8;border-radius:3px;margin:12px 0 24px}.track div{height:100%;background:var(--ye);border-radius:3px;transition:width .35s}.track::after{content:"цель 85%";position:absolute;left:85%;top:-4px;height:24px;background:linear-gradient(#fff,#fff) 0 0/3px 24px no-repeat;font-size:14px;line-height:1;padding:25px 0 0;margin-left:-1px;text-indent:-32px;white-space:nowrap;width:3px}
+#tip{min-height:3em;font-weight:600;margin-top:6px}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:14px}
+.cand{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:#1a29a8;color:#fff;border:0;border-radius:6px;padding:9px 14px;align-items:center}.cand b{font-size:19px;line-height:1.2}.cand small{font-size:15px;grid-column:1;color:#d5dbff}.cand em{grid-row:1/3;grid-column:2;font:900 30px/1 "Sofia Sans Extra Condensed",sans-serif}.cand:hover{background:#13208c}
+.note{font-size:15px;margin-top:14px;max-width:75ch}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}.meter .big{font-size:72px}}
+@media(max-width:560px){.court{aspect-ratio:5/7}.pl{left:var(--b);top:var(--a);width:74px}.l1{inset:4% 5%}.l2{left:5%;right:5%;top:50%;bottom:auto;border-width:3px 0 0!important}.l3{width:30%}.l4,.l5{width:auto;height:13%;left:25%;right:25%;top:4%;bottom:auto;border-radius:0 0 90px 90px}.l5{top:auto;bottom:4%;border-radius:90px 90px 0 0}.l6,.l7{width:auto;height:2%;left:40%;right:40%;top:2%;bottom:auto}.l7{top:auto;bottom:2%}nav a{padding:10px 9px}.bench{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cand{padding:8px 10px}.lead{font-size:18px}}
+</style>
+<header class="band hero"><div class="in">
+<nav><b>Десятый</b><a href="#project" id="n1">Проект</a><a href="#training" id="n2">Тренировка</a></nav>
+<div class="play" id="demo">
+<div><h1>Девять уже на поле. Найдём десятого</h1>
+<p class="lead">Сервис для мини-футбола 5 на 5: собирает состав, считает шанс, что игра состоится, и подсказывает, сколько людей позвать.</p></div>
+<div style="grid-row:span 2"><div class="court" id="court"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i><i class="l7"></i><span class="ball"></span></div>
+<div class="subs" id="subs"></div></div>
+<div class="meter"><div class="big" id="pct">0%</div><p>шанс, что придут хотя бы десять</p><div class="track"><div id="bar" style="width:0"></div></div>
+<p id="tip" aria-live="polite"></p><div class="acts"><button class="btn" id="run">Разыграть вечер</button><button class="btn alt" id="reset">Сначала</button></div></div>
+</div>
+<h3 style="margin-top:36px">Кто свободен сегодня в 20:00</h3>
+<div class="bench" id="bench"></div>
+<p class="note">Нажмите на игрока, чтобы позвать его, и на манишку на поле, чтобы убрать. Игроки и их явка придуманы для демонстрации, шанс считается по-настоящему.</p>
+</div></header>
+
+<main id="vProject">
+<style>
+.toc{display:flex;gap:6px;padding:14px max(5vw,16px);background:var(--navy)}.toc a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:10px 12px;border-radius:6px}.toc a:hover{background:var(--blue)}
+.t{border-top:2px solid var(--line)}.t.c{border:0}.t .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:22px 48px}.t .n{font:900 76px/.8 "Sofia Sans Extra Condensed",sans-serif;color:var(--or);display:block;margin-bottom:12px}.t h2{font-size:38px}
+.b{display:grid;gap:22px;align-content:start}.b>p:first-child{font-size:21px;line-height:1.4}
+.ye{background:var(--ye);color:var(--navy)}.ye .n{color:var(--navy)}.bl{background:var(--blue);color:#fff}.bl .n{color:var(--ye)}
+.g2,.g3{display:grid;gap:22px 32px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2 h3,.g3 h3{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.35}th{text-align:left;font-weight:800;border-bottom:3px solid currentColor;padding:6px 14px 6px 0;vertical-align:bottom}td{border-bottom:1px solid var(--line);padding:10px 14px 10px 0;vertical-align:top}td:first-child{font-weight:800}
+.life{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px 3px;font-size:16px;line-height:1.2}.life div{padding:12px 10px;background:var(--blue);color:#fff;border-radius:4px;font-weight:600}
+.story{border-left:0;background:var(--panel);border-radius:6px;padding:18px 20px}.story p+p{margin-top:8px}
+.kpi{display:grid;gap:18px}.kpi>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;border-bottom:1px solid var(--line);padding-bottom:16px}.kpi b{font-size:20px}.kpi strong{font:900 36px/1 "Sofia Sans Extra Condensed",sans-serif;grid-row:span 2;white-space:nowrap;text-align:right}.kpi span{font-size:17px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px}.col{background:var(--panel);border-radius:6px;padding:12px 10px;min-height:210px}.col h4{margin:0 0 10px;font-size:17px;line-height:1.2}.col button{display:block;width:100%;text-align:left;background:var(--bg);border:0;border-radius:4px;padding:9px 10px;margin-top:7px;font-size:16px;line-height:1.2;font-weight:600}.col button:not(:disabled):hover{background:var(--ye);color:var(--navy)}.col button:disabled{color:inherit;opacity:.7;cursor:default}
+.rr{display:grid;gap:16px}.rr>div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 14px}.rr b{line-height:1.25}.rr strong{font:900 32px/1 "Sofia Sans Extra Condensed",sans-serif;text-align:right}.rr .h{grid-column:1/-1;height:10px;background:var(--panel);border-radius:3px}.rr .h i{display:block;height:100%;background:var(--or);border-radius:3px}.rr p{grid-column:1/-1;font-size:17px}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);height:330px;align-items:end;border-bottom:3px solid #fff}.ch div{background:#8d9bff;color:var(--navy);border-radius:4px 4px 0 0;display:flex;justify-content:center;padding-top:8px;font:900 clamp(34px,6vw,58px)/1 "Sofia Sans Extra Condensed",sans-serif}.ch .on{background:var(--ye)}.cx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);text-align:center;font-weight:600;margin-top:8px;line-height:1.2}
+@media(max-width:820px){.t .in{grid-template-columns:minmax(0,1fr)}.t .n{font-size:56px;margin-bottom:8px}.g3{grid-template-columns:minmax(0,1fr)}.t h2{font-size:36px}}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}table{font-size:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.6em}.stack td::before{content:attr(data-l);float:left;width:7.2em;margin-left:-7.6em;font-weight:400;color:var(--soft)}.life{grid-template-columns:minmax(0,1fr)}.life div{grid-column:auto!important}}
+</style>
+<div class="toc scroll" id="toc"></div>
+
+<section class="band t c" id="t1"><div class="in"><div><span class="n">1</span><h2>IT-проект и жизненный цикл</h2></div><div class="b">
+<p>«Десятый» это проект, потому что у него есть срок в 16 недель, своя команда и новый результат: работающее приложение, проверенное на 6 полях.</p>
+<div class="life"><div style="grid-column:span 2">Инициация<br>неделя 1</div><div style="grid-column:span 2">План<br>неделя 2</div><div style="grid-column:span 9">Разработка, 6 спринтов по 2 недели<br>недели 3–14</div><div style="grid-column:span 3;background:var(--or);color:var(--navy)">Пилот и закрытие<br>недели 15–16</div></div>
+<div class="g2"><div><h3>Что получаем на каждом этапе</h3><ul><li>Инициация: описание проблемы и устав проекта</li><li>План: список требований, график, риски</li><li>Разработка: рабочая версия каждые 2 недели</li><li>Пилот: цифры с 6 полей и итоговый отчёт</li></ul></div><div><h3>Контроль идёт всё время</h3><p>Это не отдельный этап в конце. Каждые две недели команда сверяет срок, объём и показатели с планом. После закрытия проект заканчивается, а сам продукт продолжает работать.</p></div></div>
+</div></div></section>
+
+<section class="band t c ye" id="t2"><div class="in"><div><span class="n">2</span><h2>Проблема, идея, цель</h2></div><div class="b">
+<p>Для игры 5 на 5 нужны десять человек. Если один не пришёл, страдают остальные девять, а поле уже оплачено.</p>
+<div class="g3"><div><h3>Проблема</h3><p>Состав собирают в чате: «плюс», «минус», «может быть». Кто реально придёт, видно только у ворот.</p></div><div><h3>Идея</h3><p>Сервис помнит явку каждого, считает шанс полного состава и заранее зовёт запасных из тех, кто свободен рядом.</p></div><div><h3>Цель</h3><p>За 16 недель сделать приложение и на пилоте из 6 полей поднять долю игр с полным составом с 35% до 85%.</p></div></div>
+<p><b>Почему цель по SMART.</b> Она конкретная (полный состав), измеримая (35% → 85%), достижимая (расчёт в теме 15), важная для игроков и ограничена 16 неделями.</p>
+</div></div></section>
+
+<section class="band t c" id="t3"><div class="in"><div><span class="n">3</span><h2>Заинтересованные стороны</h2></div><div class="b">
+<p>Главные для нас двое: организатор игры и владелец поля. Без первого не будет игр, без второго не будет расписания.</p>
+<table class="stack"><thead><tr><th>Кто</th><th>Что ему важно</th><th>Влияние</th><th>Как работаем</th></tr></thead><tbody id="sh"></tbody></table>
+</div></div></section>
+
+<section class="band t" id="t4"><div class="in"><div><span class="n">4</span><h2>Сбор и анализ требований</h2></div><div class="b">
+<p>Сначала узнаём, как люди собирают игры сейчас, и только потом решаем, какие кнопки нужны.</p>
+<div class="g3"><div><h3>Как собираем</h3><ul><li>Интервью с организаторами и владельцами полей</li><li>Короткий опрос игроков</li><li>Наблюдение за одним чатом от сбора до игры</li><li>Прототип на бумаге или в Figma</li></ul></div><div><h3>Функциональные</h3><ul><li>Создать игру: поле, время, цена</li><li>Записаться и отказаться</li><li>Отметить, кто пришёл</li><li>Посчитать шанс и позвать запасных</li></ul></div><div><h3>Нефункциональные</h3><ul><li>Запись на игру не дольше 30 секунд</li><li>Экран открывается до 2 секунд</li><li>Телефон игрока виден только организатору</li><li>Русский и казахский язык</li></ul></div></div>
+<p><b>Анализ.</b> Убираем повторы, ищем противоречия и проверяем каждое требование вопросом «как мы это измерим?». «Приложение должно быть удобным» не подходит, а «запись за 30 секунд» подходит.</p>
+</div></div></section>
+
+<section class="band t" id="t5"><div class="in"><div><span class="n">5</span><h2>User Stories и Use Cases</h2></div><div class="b">
+<p>User Story коротко говорит, кому и зачем нужна функция. Use Case по шагам описывает, как человек и система доходят до результата.</p>
+<div class="g2"><div class="story"><p><b>Как организатор,</b> я хочу видеть шанс полного состава, чтобы вовремя позвать запасных.</p><p>Готово, когда шанс пересчитывается сразу после записи или отказа.</p></div><div class="story"><p><b>Как игрок,</b> я хочу получить напоминание за 3 часа, чтобы подтвердить участие или отказаться.</p><p>Готово, когда отказ освобождает место и организатор это видит.</p></div><div class="story"><p><b>Как новичок,</b> я хочу видеть игры рядом, где не хватает людей, чтобы сыграть без своей команды.</p><p>Готово, когда в списке только игры со свободным местом.</p></div><div class="story"><p><b>Как владелец поля,</b> я хочу видеть свободные часы на неделю, чтобы предложить на них скидку.</p><p>Готово, когда расписание совпадает с бронями.</p></div></div>
+<div><h3 style="margin-bottom:8px">Use Case «Найти десятого»</h3><ol><li>Игрок отказывается от игры.</li><li>Система пересчитывает шанс и видит, что он ниже 85%.</li><li>Система показывает организатору свободных игроков рядом.</li><li>Организатор выбирает человека и отправляет приглашение.</li><li>Игрок соглашается, шанс растёт, место закрыто.</li></ol><p style="margin-top:10px"><b>Если что-то пошло не так:</b> игрок не ответил за 20 минут, и приглашение уходит следующему.</p></div>
+</div></div></section>
+
+<section class="band t" id="t6"><div class="in"><div><span class="n">6</span><h2>Scope и ограничения</h2></div><div class="b">
+<p>В первую версию входит только то, без чего нельзя собрать игру. Остальное ждёт результатов пилота.</p>
+<div class="g2"><div><h3>Делаем</h3><ul><li>Профиль и история явки</li><li>Создание игры и запись</li><li>Напоминание и подтверждение</li><li>Шанс полного состава и подбор замены</li><li>Расписание для владельца поля</li></ul></div><div><h3>Не делаем сейчас</h3><ul><li>Оплату внутри приложения</li><li>Турниры и таблицы</li><li>Чат: люди останутся в привычном мессенджере</li><li>Другие города и виды спорта</li></ul></div></div>
+<div class="g2"><div><h3>Ограничения</h3><ul><li>Срок: 16 недель</li><li>Команда: 5 человек</li><li>Бюджет: 143 000 ₸</li><li>Пилот: 6 полей и около 300 игроков</li></ul></div><div><h3>Если просят добавить функцию</h3><p>Оцениваем, сколько она займёт и какой показатель улучшит. Если берём её в работу, убираем что-то равное по объёму. Так scope не расползается.</p></div></div>
+</div></div></section>
+
+<section class="band t" id="t7"><div class="in"><div><span class="n">7</span><h2>KPI и метрики</h2></div><div class="b">
+<p>Главный показатель один: доля игр, на которые пришли хотя бы десять человек. Остальные объясняют, почему он растёт или падает.</p>
+<div class="kpi" id="kpi"></div>
+<p>Начальные значения это предположения для учебного проекта. В реальном проекте их измеряют до запуска, иначе рост не с чем сравнить.</p>
+<p><b>KPI или метрика?</b> Метрика это любое измерение, например число установок. KPI это метрика, которая показывает путь к цели. Тысяча установок без сыгранных игр для нас не успех.</p>
+</div></div></section>
+
+<section class="band t" id="t8"><div class="in"><div><span class="n">8</span><h2>Аналитическое мышление</h2></div><div class="b">
+<p>Бизнес-вопрос задают словами, и ответить на него сразу нельзя. Аналитический вопрос называет показатель, период и группу.</p>
+<table class="stack"><thead><tr><th>Бизнес-вопрос</th><th>Аналитический вопрос</th><th>Что решаем</th></tr></thead><tbody id="aq"></tbody></table>
+</div></div></section>
+
+<section class="band t" id="t9"><div class="in"><div><span class="n">9</span><h2>Источники и качество данных</h2></div><div class="b">
+<p>Самые важные данные это отметка «пришёл» или «не пришёл». Если она неверна, неверен и весь расчёт.</p>
+<div class="g2"><div><h3>Откуда берём</h3><ul><li>Внутри приложения: записи, отказы, явка, ответы на напоминания</li><li>От владельцев полей: расписание и цены</li><li>Из опросов: почему человек не пришёл</li><li>Снаружи: погода для открытых полей</li></ul></div><div><h3>Новичок без истории</h3><p>Если человек сыграл один раз и пришёл, его явка формально 100%. Верить этому рано. Поэтому мы добавляем каждому 10 условных игр с явкой 90%, и одна удача не искажает расчёт.</p></div></div>
+<table class="stack"><thead><tr><th>Критерий</th><th>Что может сломаться</th><th>Проверка</th></tr></thead><tbody id="dq"></tbody></table>
+</div></div></section>
+
+<section class="band t" id="t10"><div class="in"><div><span class="n">10</span><h2>Решения на основе данных</h2></div><div class="b">
+<p>Организатор не гадает, звать ли ещё людей. У него есть число и правило, что делать при каждом значении.</p>
+<table class="stack"><thead><tr><th>Шанс состава</th><th>Решение</th><th>Почему</th></tr></thead><tbody><tr><td>85% и выше</td><td>Закрываем запись</td><td>Цель достигнута, лишние люди только сократят время на поле</td></tr><tr><td>От 50% до 85%</td><td>Зовём ещё одного</td><td>Обычно хватает одного или двух человек</td></tr><tr><td>Ниже 50% за 3 часа до игры</td><td>Предлагаем перенос</td><td>Лучше предупредить заранее, чем собрать девять человек у ворот</td></tr></tbody></table>
+<div class="g2"><div><h3>Как проверим правило</h3><p>На трёх полях пилота включим подсказку, на трёх других оставим обычную запись. Через 2 недели сравним долю игр с полным составом.</p></div><div><h3>Где данные могут обмануть</h3><p>Расчёт считает, что игроки решают независимо. На деле друзья часто не приходят вместе, поэтому настоящий шанс может быть ниже. Пилот покажет, насколько.</p></div></div>
+</div></div></section>
+
+<section class="band t" id="t11"><div class="in"><div><span class="n">11</span><h2>Agile</h2></div><div class="b">
+<p>Мы заранее не знаем, станут ли люди отмечать явку. Поэтому делаем продукт небольшими частями и показываем игрокам каждые две недели.</p>
+<table class="stack"><thead><tr><th>Ценность Agile</th><th>Как это выглядит у нас</th></tr></thead><tbody><tr><td>Люди важнее процессов</td><td>Разработчик сам приходит на поле и смотрит, как собирается игра</td></tr><tr><td>Рабочий продукт важнее документации</td><td>После каждого спринта есть версия, которую можно открыть на телефоне</td></tr><tr><td>Сотрудничество важнее условий контракта</td><td>Организаторы игр смотрят демо и влияют на план</td></tr><tr><td>Готовность к изменениям важнее плана</td><td>Если напоминания не работают, меняем их в следующем спринте</td></tr></tbody></table>
+<p><b>Почему не Waterfall.</b> В нём игроки увидели бы продукт только в конце, и ошибка в идее стоила бы всех 16 недель. Waterfall подходит, когда требования известны и не меняются, например при строительстве самого поля.</p>
+</div></div></section>
+
+<section class="band t" id="t12"><div class="in"><div><span class="n">12</span><h2>Scrum</h2></div><div class="b">
+<p>Scrum это конкретный способ работать по Agile: три роли, короткие спринты и регулярные встречи.</p>
+<div class="g3"><div><h3>Роли</h3><ul><li>Product Owner решает, что важнее для игроков</li><li>Scrum Master убирает помехи и следит за процессом</li><li>Разработчики: двое пишут код, один делает дизайн и тесты</li></ul></div><div><h3>События</h3><ul><li>Планирование в начале спринта</li><li>Ежедневная встреча, 15 минут</li><li>Обзор: показываем версию игрокам</li><li>Ретроспектива: что улучшить в работе</li></ul></div><div><h3>Артефакты</h3><ul><li>Product Backlog: всё, что хотим сделать</li><li>Sprint Backlog: что взяли на 2 недели</li><li>Инкремент: готовая рабочая часть</li></ul></div></div>
+<table class="stack"><thead><tr><th>Спринт</th><th>Недели</th><th>Цель</th></tr></thead><tbody id="sp"></tbody></table>
+</div></div></section>
+
+<section class="band t" id="t13"><div class="in"><div><span class="n">13</span><h2>Kanban, backlog, приоритеты</h2></div><div class="b">
+<p>Доска показывает, где застряла работа. Лимит не даёт начинать новое, пока не закончено старое.</p>
+<div class="scroll" tabindex="0" aria-label="Канбан-доска"><div class="board" id="board"></div></div>
+<p id="km" aria-live="polite" style="font-weight:600">Середина четвёртого спринта. Нажмите на задачу, чтобы передвинуть её вправо.</p>
+<div><h3 style="margin-bottom:10px">Что делать первым: оценка RICE</h3><table class="stack"><thead><tr><th>Функция</th><th>Охват</th><th>Польза</th><th>Уверенность</th><th>Недели работы</th><th>Балл</th></tr></thead><tbody id="rice"></tbody></table></div>
+<p>Балл = охват × польза × уверенность ÷ недели работы. У напоминаний балл выше, но запись делаем раньше: без неё напоминать не о чем. Оценка помогает решить, но не решает за команду.</p>
+</div></div></section>
+
+<section class="band t" id="t14"><div class="in"><div><span class="n">14</span><h2>Риски, ресурсы, качество</h2></div><div class="b">
+<p>Самый опасный риск не технический: если в приложении мало игроков, звать на замену некого.</p>
+<div class="rr" id="risk"></div>
+<p>Балл = вероятность × влияние, каждое от 1 до 5. Максимум 25.</p>
+<div class="g2"><div><h3>Ресурсы</h3><ul><li>5 человек на 16 недель</li><li>Сервер: 4 месяца × 15 000 = 60 000 ₸</li><li>Домен и аккаунты магазинов: 20 000 ₸</li><li>Реклама пилота: 50 000 ₸</li><li>Резерв 10%: 13 000 ₸</li></ul><p style="margin-top:8px"><b>Итого 143 000 ₸.</b> Суммы условные.</p></div><div><h3>Качество</h3><ul><li>Задача готова, если код проверил второй человек и тесты прошли</li><li>Расчёт шанса сверен с ручным примером</li><li>Каждую версию пробуют 5 игроков на своих телефонах</li><li>Критических ошибок перед пилотом нет</li></ul></div></div>
+</div></div></section>
+
+<section class="band t c bl" id="t15"><div class="in"><div><span class="n">15</span><h2>Data Storytelling: зовите двенадцать, а не десять</h2></div><div class="b">
+<p>Пусть каждый приходит в девяти случаях из десяти. Кажется, что это надёжно. Но все десять вместе соберутся только в 35% случаев.</p>
+<div><div class="ch" id="ch" role="img" aria-label="Шанс полного состава: 10 приглашённых 35%, 11 70%, 12 89%, 13 97%"></div><div class="cx"><span>10 человек</span><span>11 человек</span><span>12 человек</span><span>13 человек</span></div><p style="margin-top:12px">Шанс, что придут хотя бы десять, если явка каждого 90%.</p></div>
+<div class="g3"><div><h3>Контекст</h3><p>Организаторы зовут ровно десять человек и удивляются, что игры срываются.</p></div><div><h3>Вывод</h3><p>Виноваты не плохие игроки, а отсутствие запаса. Два лишних приглашения поднимают шанс с 35% до 89%.</p></div><div><h3>Действие</h3><p>Приложение само советует звать двенадцать. Запасные меняются по ходу игры, и каждый платит меньше.</p></div></div>
+<div><h3 style="margin-bottom:8px">Как показать проект за 5 минут</h3><ol><li>Проблема: девять человек у ворот. 30 секунд</li><li>Демо: добавить десятого, потом ещё двоих. 1,5 минуты</li><li>График и вывод. 1 минута</li><li>План, команда и риски. 1 минута</li><li>Цель пилота и вопросы. 1 минута</li></ol></div>
+</div></div></section>
+</main>
+
+<main id="vTrain" hidden>
+<style>
+.qz{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:32px 48px}.card{background:var(--ye);color:var(--navy);border-radius:8px;padding:clamp(20px,3vw,36px);min-height:360px;display:flex;flex-direction:column;gap:16px}.card h2{font-size:clamp(32px,4.4vw,46px)}.card .acts{margin-top:auto}.card p{font-size:20px}.card .btn{background:var(--navy);color:#fff}.card .btn.alt{background:none;color:inherit}
+select{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:8px 12px;margin-top:6px}
+.pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}.pr button{border:0;border-radius:6px;background:var(--panel);font:900 26px/1 "Sofia Sans Extra Condensed",sans-serif;min-height:48px}.pr .h1{background:#8d9bff;color:var(--navy)}.pr .h2{background:var(--blue);color:#fff}
+@media(max-width:820px){.qz{grid-template-columns:minmax(0,1fr)}.card{min-height:300px}}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:12px 0}details p{padding:0 0 16px}
+</style>
+<section class="band"><div class="in qz"><div class="card"><p id="qt" style="font-weight:600;font-size:17px"></p><h2 id="qq"></h2><p id="qa" hidden></p><div class="acts"><button class="btn" id="show">Показать ответ</button><button class="btn" id="yes" hidden>Знаю</button><button class="btn alt" id="nope" hidden>Повторить позже</button><button class="btn alt" id="skip">Другой вопрос</button></div></div>
+<div><label for="flt" style="font-weight:600">О чём спрашивать</label><select id="flt"></select><div class="pr" id="pr"></div><p id="ps"></p><button class="btn alt" id="clr" style="margin-top:14px">Сбросить прогресс</button></div></div></section>
+<section class="band bl"><div class="in"><h2>Рассказ на одну минуту</h2><p id="sp1" style="font-size:22px;margin:18px 0;max-width:62ch">Мой проект называется «Десятый». Это сервис для мини-футбола 5 на 5. Проблема простая: для игры нужны десять человек, и если один не пришёл, игра срывается для всех. Даже когда каждый приходит в девяти случаях из десяти, ровно десять приглашённых соберутся полностью только в 35% случаев. Сервис помнит явку игроков, считает шанс полного состава и подсказывает, кого ещё позвать. Если позвать двенадцать человек, шанс растёт до 89%. Работаем по Scrum: шесть спринтов по две недели, потом пилот на шести полях. Цель на пилоте: 85% игр с полным составом.</p><button class="btn" id="cp">Скопировать текст</button></div></section>
+<section class="band"><div class="in"><h2 style="margin-bottom:16px">Все вопросы с ответами</h2><div id="all"></div></div></section>
+</main>
+
+<footer class="band" style="background:var(--navy);color:#fff;padding-block:30px"><div class="in"><p><b>Десятый.</b> Учебный проект по предмету «IT-менеджмент». Сроки, бюджет, показатели и игроки условные. Шансы рассчитаны по формуле вероятности.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),pc=x=>Math.round(x*100)+'%';
+// Игроки: имя, сколько раз пришёл, на сколько игр записывался
+const P=[['Арман',19,20],['Данияр',17,19],['Тимур',22,25],['Ерлан',9,10],['Санжар',14,15],['Нурлан',11,13],['Илья',28,30],['Алишер',8,8],['Руслан',15,17],['Мади',18,19],['Азамат',12,13],['Виктор',3,6],['Бекзат',0,0],['Олжас',20,24],['Жандос',7,7],['Кирилл',5,9]];
+const pos=[[11,50],[25,24],[25,76],[39,36],[39,66],[89,50],[75,24],[75,76],[61,36],[61,66]];
+const START=[0,1,2,3,4,5,6,7,8,null,null,null,null];
+const prob=i=>(P[i][1]+9)/(P[i][2]+10); // 10 условных игр с явкой 90%
+// Шанс, что из списка придут хотя бы need человек
+const atLeast=(ps,need)=>{let d=[1];for(const p of ps){const n=Array(d.length+1).fill(0);d.forEach((v,k)=>{n[k]+=v*(1-p);n[k+1]+=v*p});d=n}return d.slice(need).reduce((a,b)=>a+b,0)};
+let S={slots:[...START],known:{},flt:0,col:null,games:0,ok:0},away=[],res='';
+try{S.known=JSON.parse(localStorage.getItem('desyatyi-known'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('desyatyi-known',JSON.stringify(S.known))}catch(e){}};
+const bib=(c,n)=>`<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M10 2Q13 2 14 4Q20 14 26 4Q27 2 30 2L34 3Q32 13 38 19L37 41Q20 46 3 41L2 19Q8 13 6 3Z" ${c?`fill="${c}"`:'fill="#ffffff22" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"'}/>${c?'<path d="M30 2L34 3Q32 13 38 19L37 41Q33 43 29 43.6Z" fill="#0d1440" opacity=".16"/>':''}<text x="20" y="34" text-anchor="middle" font-family="Sofia Sans Extra Condensed,Arial Narrow,sans-serif" font-weight="900" font-size="21" fill="${c?'#0d1440':'#fff'}">${n}</text></svg>`;
+const slot=(i,cls,st)=>{const p=S.slots[i],gap=p==null;return`<button class="${cls}${gap&&i<10?' gap':''}${away.includes(i)?' no':''}" data-s="${i}" style="${st}" aria-label="${gap?'Свободное место '+(i+1):'Убрать: '+P[p][0]}">${bib(gap?'':i<5?'#ff6b1f':i<10?'#ffd91f':'#fff',gap?'+':i+1)}<span>${gap?'Свободно':P[p][0]}</span></button>`};
+function demo(){
+ const inn=S.slots.filter(x=>x!=null),ch=atLeast(inn.map(prob),10),free=P.map((_,i)=>i).filter(i=>!inn.includes(i));
+ $('court').querySelectorAll('.pl').forEach(e=>e.remove());
+ $('court').insertAdjacentHTML('beforeend',pos.map((q,i)=>slot(i,'pl',`--a:${q[0]}%;--b:${q[1]}%`)).join(''));
+ $('subs').innerHTML='<span>Запасные</span>'+[10,11,12].map(i=>slot(i,'sub','')).join('');
+ $('pct').textContent=pc(ch);$('bar').style.width=ch*100+'%';
+ const n=inn.length;
+ $('tip').textContent=res||(n<10?`Не хватает: ${10-n}. Позовите игрока из списка.`:ch>=.85?`Позвали ${n}. Цель достигнута, запись можно закрывать.`:n<13?`Позвали ${n}. Добавьте ещё одного, чтобы подстраховаться.`:'Мест больше нет. Замените самого ненадёжного игрока.');
+ $('run').disabled=n<10;
+ $('bench').innerHTML=free.map(i=>`<button class="cand" data-c="${i}"${n>12?' disabled':''}><b>${P[i][0]}</b><small>${P[i][2]?`пришёл ${P[i][1]} из ${P[i][2]}`:'новичок, игр нет'}</small><em>${pc(prob(i))}</em></button>`).join('');
+}
+const tap=e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;if(S.slots[i]==null){$('bench').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}S.slots[i]=null;
+ // если ушёл игрок основы, его место занимает запасной
+ if(i<10){const r=[10,11,12].find(k=>S.slots[k]!=null);if(r){S.slots[i]=S.slots[r];S.slots[r]=null}}
+ away=[];res='';S.games=S.ok=0;demo()};
+$('court').onclick=tap;$('subs').onclick=tap;
+$('bench').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=S.slots.indexOf(null);if(k<0)return;S.slots[k]=+b.dataset.c;away=[];res='';S.games=S.ok=0;demo()};
+$('run').onclick=()=>{away=[];S.slots.forEach((p,i)=>{if(p!=null&&Math.random()>prob(p))away.push(i)});const n=S.slots.filter(x=>x!=null).length,c=n-away.length;S.games++;if(c>9)S.ok++;
+ res=`Пришли ${c} из ${n}. ${c>9?'Игра состоялась.':'Полного состава нет.'} Сыграно вечеров: ${S.games}, из них удачных: ${S.ok}.`;demo()};
+$('reset').onclick=()=>{S.slots=[...START];away=[];res='';S.games=S.ok=0;demo()};
+
+const T=['Жизненный цикл','Проблема и цель','Стороны','Требования','User Stories','Scope','KPI','Аналитика','Данные','Решения','Agile','Scrum','Kanban','Риски','Storytelling'];
+$('toc').innerHTML=T.map((t,i)=>`<a href="#t${i+1}">${i+1}. ${t}</a>`).join('');
+const rows=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+rows('sh',[['Организатор игры','Собрать людей без долгой переписки','Высокое','Интервью и показ каждой версии'],['Владелец поля','Меньше пустых часов и отмен','Высокое','Встреча раз в 2 недели'],['Игрок','Сыграть сегодня и не зря приехать','Среднее','Опросы и отзывы в приложении'],['Команда проекта','Понятный план и реальные сроки','Высокое','Ежедневная встреча'],['Преподаватель','Логика проекта и обоснованные решения','Высокое','Отчёт и защита'],['Магазины приложений','Соблюдение их правил','Среднее','Проверка правил до публикации']]);
+rows('aq',[['Почему срываются игры?','Какая доля записавшихся не приходит и как она меняется по дням недели?','За сколько часов слать напоминание'],['Сколько людей звать?','При каком числе приглашённых шанс собрать десять человек выше 85%?','Сколько мест открыть в записи'],['Почему поля пустуют?','Какие часы за последние 4 недели заняты меньше чем на 40%?','На какие часы предложить скидку'],['Нравится ли сервис новичкам?','Какая доля новичков сыграла второй раз за 14 дней?','Нужна ли помощь в первой игре']]);
+rows('dq',[['Полнота','Организатор забыл отметить явку','Просим отметить сразу после игры, без этого нельзя создать новую'],['Точность','Отметил друга, который не пришёл','Игрок подтверждает участие сам'],['Уникальность','У одного человека два профиля','Один номер телефона на профиль'],['Актуальность','Поле закрыто, а в расписании открыто','Владелец подтверждает часы раз в неделю'],['Согласованность','Игра отменена, а бронь осталась','Отмена меняет обе записи сразу'],['Допустимость','Явка 12 из 10','Система не принимает такие значения']]);
+rows('sp',[['1','3–4','Игрок может войти и заполнить профиль'],['2','5–6','Можно создать игру и записаться на неё'],['3','7–8','Работают напоминания и отметка явки'],['4','9–10','Видны шанс состава и список замен'],['5','11–12','У владельца поля есть расписание'],['6','13–14','Готовы отчёты, исправлены ошибки перед пилотом']]);
+$('kpi').innerHTML=[['Игры с полным составом','игры, где пришли 10 и больше ÷ все созданные игры','35% → 85%'],['Неявка','не пришли ÷ все записавшиеся','10% → 7%'],['Время сбора состава','от создания игры до десятой записи, медиана','24 ч → 6 ч'],['Загрузка полей днём в будни','занятые часы ÷ доступные часы','35% → 50%'],['Возврат игроков','сыграли ещё раз за 14 дней ÷ все сыгравшие','цель 40%']].map(k=>`<div><b>${k[0]}</b><strong>${k[2]}</strong><span>${k[1]}</span></div>`).join('');
+const R=[['Напоминание и подтверждение',300,2,.8,1.5],['Запись на игру',300,3,1,3],['Шанс состава и замена',300,3,.8,3],['Кабинет владельца поля',300,1,.8,3],['Чат внутри игры',200,.5,.5,2],['Турнирные таблицы',100,1,.5,3]];
+rows('rice',R.map(r=>[r[0],r[1],String(r[2]).replace('.',','),pc(r[3]),String(r[4]).replace('.',','),`<b>${Math.round(r[1]*r[2]*r[3]/r[4])}</b>`]));
+$('risk').innerHTML=[['Мало игроков на старте',4,5,'Начинаем с 6 полей и приглашаем уже готовые компании, а не одиночек.'],['Люди записываются и не приходят',4,4,'Напоминание за 3 часа, история явки и два запасных.'],['Владелец поля не обновляет расписание',3,4,'Напоминаем раз в неделю, непроверенные часы не показываем.'],['Утечка личных данных',2,5,'Храним минимум: имя, телефон и явку. Телефон видит только организатор.'],['Не успеваем за 16 недель',3,3,'Убираем функции с низким баллом RICE, срок не двигаем.']].map(r=>`<div><b>${r[0]}</b><strong>${r[1]*r[2]}</strong><span class="h"><i style="width:${r[1]*r[2]*4}%"></i></span><p>${r[3]}</p></div>`).join('');
+$('ch').innerHTML=[10,11,12,13].map(n=>{const v=atLeast(Array(n).fill(.9),10);return`<div class="${n==12?'on':''}" style="height:${v*100}%">${pc(v)}</div>`}).join('');
+
+const C=[['Backlog',0],['К работе',0],['В работе',2],['Проверка',2],['Готово',0]],K=['Чат в игре','Турниры','Кабинет владельца','Расчёт шанса','Список замен','Напоминание за 3 часа','Запись на игру','Профиль игрока'];
+S.col=[0,0,1,2,2,3,4,4];
+function board(){$('board').innerHTML=C.map((c,i)=>{const n=S.col.filter(x=>x==i).length;return`<div class="col"><h4>${c[0]}${c[1]?`, ${n} из ${c[1]}`:''}</h4>${K.map((k,j)=>S.col[j]==i?`<button data-k="${j}"${i==4?' disabled':''}>${k}</button>`:'').join('')}</div>`}).join('')}
+$('board').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const j=+b.dataset.k,to=S.col[j]+1;if(to>4)return;if(C[to][1]&&S.col.filter(x=>x==to).length>=C[to][1]){$('km').textContent=`В колонке «${C[to][0]}» уже ${C[to][1]} задачи, это лимит. Сначала передвиньте одну из них дальше.`;return}S.col[j]=to;$('km').textContent=`«${K[j]}» теперь в колонке «${C[to][0]}».`;board()};
+
+const Q=[
+[1,'Почему это проект, а не обычная работа?','У него есть начало и конец, 16 недель, своя команда и уникальный результат. Поддержка приложения после запуска это уже обычная работа, операционная деятельность.'],
+[1,'Какие этапы жизненного цикла у вашего проекта?','Инициация, планирование, разработка, пилот и закрытие. Контроль идёт параллельно со всеми. Разработка занимает 12 недель из 16.'],
+[2,'Какую проблему вы решаете?','Игра 5 на 5 срывается, если не пришёл хотя бы один из десяти. Организатор узнаёт об этом слишком поздно.'],
+[2,'Чем идея отличается от чата в мессенджере?','Чат показывает, кто обещал прийти. Мы показываем, с каким шансом придут десять человек, и сразу предлагаем замену.'],
+[3,'Кто ваш главный стейкхолдер и почему?','Организатор игры. Он создаёт игры и приводит сразу девять человек. Если ему неудобно, приложением не будет пользоваться никто.'],
+[3,'Что делать, если интересы сторон расходятся?','Например, владелец хочет штраф за отмену, а игроки против. Смотрим на цель проекта: штраф отпугнёт игроков, поэтому начинаем с напоминаний и проверяем их на пилоте.'],
+[4,'Как вы собирали бы требования?','Интервью с организаторами и владельцами, опрос игроков, наблюдение за одним чатом и прототип. Один способ даёт неполную картину.'],
+[4,'Чем отличаются функциональные и нефункциональные требования?','Функциональные говорят, что делает система: записывает на игру. Нефункциональные говорят, как хорошо: запись занимает не больше 30 секунд.'],
+[5,'Приведите пример User Story.','Как организатор, я хочу видеть шанс полного состава, чтобы вовремя позвать запасных. Критерий приёмки: шанс пересчитывается сразу после записи или отказа.'],
+[5,'В чём разница между User Story и Use Case?','User Story это одно предложение о пользе для человека. Use Case это сценарий по шагам, с действиями системы и случаями, когда что-то пошло не так.'],
+[6,'Что не входит в проект и почему?','Оплата, турниры, чат и другие города. Без них игру всё равно можно собрать, а времени всего 16 недель.'],
+[6,'Что такое scope creep и как вы его избежите?','Это когда объём незаметно растёт. Мы оцениваем каждую новую функцию и, если берём её, убираем что-то равное по объёму.'],
+[7,'Какой ваш главный KPI?','Доля игр с полным составом: игры, где пришли десять и больше, делим на все созданные. Сейчас 35% по расчёту, цель 85%.'],
+[7,'Чем KPI отличается от метрики?','Метрика это любое измерение, например установки. KPI связан с целью. Много установок без сыгранных игр для нас не успех.'],
+[8,'Переведите бизнес-вопрос в аналитический.','Бизнес-вопрос: почему срываются игры? Аналитический: какая доля записавшихся не приходит и как она меняется по дням недели?'],
+[8,'Зачем нужен этот перевод?','На общий вопрос нельзя ответить цифрой. Аналитический называет показатель, период и группу, поэтому понятно, какие данные нужны.'],
+[9,'Какие данные для вас самые важные?','Отметка о явке. По ней считается надёжность игрока и шанс состава. Ещё нужны записи, отказы и расписание полей.'],
+[9,'Как вы проверяете качество данных?','По шести критериям: полнота, точность, уникальность, актуальность, согласованность, допустимость. Например, один телефон даёт только один профиль.'],
+[10,'Какое решение вы принимаете на основе данных?','Сколько людей звать. Шанс 85% и выше: закрываем запись. От 50 до 85%: зовём ещё одного. Ниже 50% за 3 часа до игры: предлагаем перенос.'],
+[10,'Можно ли полностью доверять расчёту?','Нет. Он считает, что игроки решают независимо, а друзья часто не приходят вместе. Поэтому сверяем расчёт с пилотом.'],
+[11,'Почему вы выбрали Agile?','Мы не знаем заранее, будут ли люди отмечать явку. Короткие циклы позволяют узнать это через несколько недель, а не в конце проекта.'],
+[11,'Когда Waterfall был бы лучше?','Когда требования известны и почти не меняются, а переделка дорогая. Например, строительство футбольного поля.'],
+[12,'Какие роли есть в Scrum?','Product Owner решает, что важнее. Scrum Master помогает процессу и убирает помехи. Разработчики создают продукт.'],
+[12,'Какие события проходят в спринте?','Планирование, ежедневная встреча на 15 минут, обзор и ретроспектива. На обзоре говорим о продукте, на ретроспективе о работе команды.'],
+[13,'Зачем нужен лимит WIP?','Чтобы команда заканчивала начатое, а не бралась за всё сразу. У нас не больше двух задач в работе и двух на проверке.'],
+[13,'Как вы расставляли приоритеты?','По RICE: охват × польза × уверенность ÷ недели работы. Ещё учитываем зависимости: запись идёт раньше напоминаний, хотя балл у неё ниже.'],
+[14,'Какой риск самый серьёзный?','Мало игроков на старте: вероятность 4, влияние 5, балл 20. Поэтому начинаем всего с 6 полей и зовём готовые компании.'],
+[14,'Какие ресурсы нужны и как вы следите за качеством?','5 человек, 16 недель и 143 000 ₸. Задача считается готовой, когда код проверил второй человек и тесты прошли.'],
+[15,'Расскажите историю ваших данных.','Организаторы зовут ровно десять. Даже при явке 90% полный состав бывает в 35% случаев. Двенадцать приглашённых дают 89%. Значит, нужно звать двоих в запас.'],
+[15,'Откуда взялось число 35%?','Каждый приходит с вероятностью 0,9. Чтобы пришли все десять, умножаем 0,9 само на себя десять раз и получаем примерно 0,35.']];
+let cur=0;
+const pool=()=>Q.map((_,i)=>i).filter(i=>!S.flt||Q[i][0]==S.flt);
+function ask(i){cur=i;$('qt').textContent=`Тема ${Q[i][0]}. ${T[Q[i][0]-1]}`;$('qq').textContent=Q[i][1];$('qa').textContent=Q[i][2];$('qa').hidden=$('yes').hidden=$('nope').hidden=true;$('show').hidden=false}
+function next(){let p=pool().filter(i=>i!=cur);const u=p.filter(i=>!S.known[i]);if(u.length)p=u;ask(p[Math.floor(Math.random()*p.length)]??cur)}
+function prog(){$('pr').innerHTML=T.map((t,i)=>{const k=Q.filter((q,j)=>q[0]==i+1&&S.known[j]).length;return`<button class="h${k}" data-t="${i+1}" aria-label="Тема ${i+1}, ${t}: знаю ${k} из 2">${i+1}</button>`}).join('');$('ps').textContent=`Знаю ответов: ${Object.keys(S.known).length} из ${Q.length}. Чем темнее номер темы, тем лучше она выучена.`}
+$('flt').innerHTML='<option value="0">Все 15 тем</option>'+T.map((t,i)=>`<option value="${i+1}">${i+1}. ${t}</option>`).join('');
+const setF=v=>{S.flt=+v;$('flt').value=v;cur=-1;next()};
+$('flt').onchange=e=>setF(e.target.value);$('pr').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setF(b.dataset.t)};
+$('show').onclick=()=>{$('qa').hidden=$('yes').hidden=$('nope').hidden=false;$('show').hidden=true};
+$('yes').onclick=()=>{S.known[cur]=1;save();prog();next()};$('nope').onclick=()=>{delete S.known[cur];save();prog();next()};$('skip').onclick=next;
+$('clr').onclick=()=>{S.known={};save();prog()};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('sp1').textContent);$('cp').textContent='Скопировано'}catch(e){$('cp').textContent='Не вышло, выделите текст вручную'}};
+$('all').innerHTML=Q.map(q=>`<details><summary>${q[0]}. ${q[1]}</summary><p>${q[2]}</p></details>`).join('');
+
+function route(){const h=location.hash.slice(1),t=h=='training';$('vTrain').hidden=!t;$('vProject').hidden=t;
+ [...$('demo').parentNode.children].forEach(e=>{if(e.tagName!='NAV')e.hidden=t});
+ document.querySelector('.hero').style.paddingBottom=t?0:'';
+ $('n1').toggleAttribute('aria-current',!t);$('n2').toggleAttribute('aria-current',t);
+ if(/^t\d+$/.test(h))$(h)?.scrollIntoView();else scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.querySelectorAll('.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))});
+const start=d=>{if(d&&d.slots)S={...S,...d};demo();board();prog();$('flt').value=S.flt;ask(pool()[0]);route()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
